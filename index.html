@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<title>SKÅL – dino-smaksprotokoll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF6FA;
+    --surface:#FFFFFF;
+    --surface-2:#FFF0F6;
+    --text:#55344F;
+    --text-dim:#A98CA3;
+    --pink:#F17FAE;
+    --pink-deep:#E85A96;
+    --pink-pale:#FDE0EC;
+    --green:#8FDD9F;
+    --green-deep:#5FBE7A;
+    --green-pale:#DFF7E4;
+    --yellow:#FFD873;
+    --border: rgba(241,127,174,0.28);
+    --border-green: rgba(95,190,122,0.35);
+    --radius: 20px;
+    --font-display: 'Baloo 2', sans-serif;
+    --font-body: 'Quicksand', sans-serif;
+    --font-mono: 'Quicksand', sans-serif;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 5%, rgba(241,127,174,0.10), transparent 40%),
+      radial-gradient(circle at 95% 15%, rgba(143,221,159,0.14), transparent 40%),
+      var(--dino-wallpaper);
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: auto, auto, 220px 220px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    padding: 28px 16px 60px;
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+  .badge{
+    width:68px; height:68px; border-radius:50%;
+    flex-shrink:0;
+    background: linear-gradient(145deg, var(--pink-pale), var(--green-pale));
+    border: 3px solid var(--pink);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 4px 0 rgba(232,90,150,0.18);
+  }
+  .badge svg{ width: 42px; height: 38px; }
+  .title-block h1{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(28px, 5vw, 40px);
+    margin: 0;
+    color: var(--pink-deep);
+    letter-spacing: 0.01em;
+  }
+  .title-block p{
+    margin: 2px 0 0;
+    color: var(--text-dim);
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .header-dino{ width: 34px; height: 30px; flex-shrink: 0; }
+
+  .notice{
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 24px;
+    font-weight: 600;
+  }
+  .notice b{ color: var(--pink-deep); }
+
+  /* ---------- Leaderboard ---------- */
+  .leaderboard{
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 24px;
+    box-shadow: 0 6px 0 rgba(241,127,174,0.10);
+  }
+  .leaderboard-title{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    margin: 0 0 12px;
+    color: var(--pink-deep);
+  }
+  .leaderboard-list{ display:flex; flex-direction:column; gap:8px; }
+  .leaderboard-item{
+    display:flex; align-items:center; gap:12px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .leaderboard-item.rank-1{
+    background: linear-gradient(90deg, #FFF3D6, var(--surface-2));
+    border: 2px solid var(--yellow);
+  }
+  .medal{ font-size: 22px; flex-shrink:0; }
+  .li-info{ flex:1; min-width:0; }
+  .li-name{ font-weight:700; font-size:14.5px; }
+  .li-brand{ font-weight:500; color:var(--text-dim); font-size:13px; }
+  .li-meta{ font-size:11.5px; color:var(--text-dim); font-weight:600; }
+  .li-score{ font-family: var(--font-display); font-weight:700; font-size:20px; color:var(--pink-deep); flex-shrink:0; }
+
+  .card-brand{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin: 1px 0 0;
+  }
+
+  /* ---------- Add form ---------- */
+  .add-card{
+    background: var(--surface);
+    border: 2px solid var(--border-green);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 32px;
+    box-shadow: 0 6px 0 rgba(95,190,122,0.10);
+    position: relative;
+    overflow: hidden;
+  }
+  .add-card h2{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 12px;
+    color: var(--green-deep);
+  }
+  .add-row{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .add-row input[type=text]{ flex: 2 1 220px; }
+  .add-row select{ flex: 1 1 150px; }
+  input[type=text], input[type=number], select, textarea{
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 14px;
+    outline: none;
+  }
+  input[type=text]:focus, select:focus, textarea:focus, button:focus-visible{
+    outline: 3px solid var(--yellow);
+    outline-offset: 1px;
+  }
+  textarea{ width:100%; resize: vertical; min-height: 52px; }
+  button{
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: transform 0.08s ease, filter 0.15s ease;
+  }
+  button:hover{ filter: brightness(1.06); }
+  button:active{ transform: scale(0.97); }
+  .btn-primary{
+    background: var(--pink);
+    color: #fff;
+    box-shadow: 0 3px 0 var(--pink-deep);
+  }
+  .btn-primary:active{ box-shadow: 0 1px 0 var(--pink-deep); }
+  .btn-ghost{
+    background: var(--green-pale);
+    color: var(--green-deep);
+    border: 2px solid var(--border-green);
+  }
+  .btn-trash{
+    background: #fff;
+    color: var(--text-dim);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    width: 30px; height: 30px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .btn-trash:hover{ color: #fff; background: var(--pink-deep); border-color: var(--pink-deep); }
+
+  /* ---------- Grid & cards ---------- */
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card{
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display:flex; flex-direction:column; gap: 10px;
+    position: relative;
+    box-shadow: 0 6px 0 rgba(241,127,174,0.10);
+  }
+  .card-dino{
+    position: absolute;
+    top: -12px;
+    right: 10px;
+    width: 40px;
+    height: 34px;
+    transform: rotate(8deg);
+    filter: drop-shadow(0 2px 0 rgba(0,0,0,0.06));
+  }
+  .card-top{
+    display:flex; justify-content: space-between; align-items:flex-start; gap: 8px;
+    padding-right: 30px;
+  }
+  .card-name{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    line-height:1.15;
+    margin:0;
+    color: var(--text);
+  }
+  .tag{
+    display:inline-block;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-top: 6px;
+  }
+  .tag-Øl{ background: var(--green-pale); color: var(--green-deep); }
+  .tag-Vin{ background: var(--pink-pale); color: var(--pink-deep); }
+  .tag-Cider{ background: #FFF3D6; color: #C9922B; }
+  .tag-Cocktail{ background: #EEE3FB; color: #8B5FCE; }
+  .tag-Alkoholfritt{ background: #E0F2FB; color: #3E9BC9; }
+  .tag-Energidrikk{ background: #FFE3D9; color: #E06A3B; }
+  .tag-Lunsj{ background: #FFEFC2; color: #C97A1B; }
+  .tag-Annet{ background: var(--surface-2); color: var(--text-dim); }
+
+  .card-mid{
+    display:flex; align-items:center; gap: 14px;
+  }
+  .avg-number{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--pink-deep);
+  }
+  .avg-number small{
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+  .count{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .card-actions{
+    display:flex; gap: 8px; margin-top: 4px;
+  }
+
+  /* ---------- Detail panel ---------- */
+  .detail{
+    border-top: 2px dashed var(--border);
+    padding-top: 12px;
+    margin-top: 4px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .radar-legend{
+    display:flex; gap: 12px; flex-wrap:wrap; font-size: 11.5px; color: var(--text-dim); font-weight: 700;
+  }
+  .sliders{ display:flex; flex-direction:column; gap: 10px; }
+  .slider-row{ display:flex; align-items:center; gap: 10px; }
+  .slider-row label{ width: 78px; font-size: 13px; color: var(--text-dim); flex-shrink:0; font-weight: 700; }
+  .slider-row input[type=range]{ flex:1; }
+  .slider-row input[type=range].axis-pink{ accent-color: var(--pink); }
+  .slider-row input[type=range].axis-green{ accent-color: var(--green-deep); }
+  .slider-row output{
+    font-family: var(--font-display);
+    width: 20px;
+    text-align:right;
+    color: var(--pink-deep);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .rating-history{ display:flex; flex-direction:column; gap:8px; max-height: 220px; overflow-y:auto; }
+  .rating-entry{
+    background: var(--surface-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+  .rating-entry .who{ color: var(--pink-deep); font-weight:700; }
+  .rating-entry .scores{ font-family: var(--font-body); font-weight: 700; color: var(--green-deep); }
+  .rating-entry .comment{ margin-top: 4px; color: var(--text); font-weight: 500; }
+  .empty{
+    color: var(--text-dim);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 30px 10px;
+    text-align:center;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .error-banner{
+    background: #FFE3EC;
+    border: 2px solid var(--pink-deep);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge" id="badge-mount"></div>
+    <div class="title-block">
+      <h1>Smaksprotokoll</h1>
+      <p>Drikke rates på etikett, farge, lukt og smak – lunsj rates kun på smak 🦕</p>
+    </div>
+  </header>
+
+  <div class="notice">
+    <b>Delt logg:</b> alle drikker og vurderinger her er synlige for alle som bruker denne appen. Ikke skriv noe du ikke vil at andre skal se!
+  </div>
+
+  <div id="error-slot"></div>
+
+  <div id="leaderboard" class="leaderboard"></div>
+
+  <div class="add-card">
+    <h2>Legg til en drikke</h2>
+    <div class="add-row">
+      <input type="text" id="new-name" placeholder="Navn, f.eks. «Rosa Brus»" maxlength="80">
+      <input type="text" id="new-brand" placeholder="Merke (valgfritt), f.eks. «Ringnes»" maxlength="60">
+      <select id="new-category">
+        <option value="Øl">Øl</option>
+        <option value="Vin">Vin</option>
+        <option value="Cider">Cider</option>
+        <option value="Cocktail">Cocktail</option>
+        <option value="Alkoholfritt">Alkoholfritt</option>
+        <option value="Energidrikk">Energidrikk</option>
+        <option value="Lunsj">Lunsj</option>
+        <option value="Annet">Annet</option>
+      </select>
+      <button class="btn-primary" id="add-btn">Legg til</button>
+    </div>
+  </div>
+
+  <div id="grid" class="grid">
+    <div class="empty">Laster smaksprotokollen …</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const grid = document.getElementById('grid');
+  const errorSlot = document.getElementById('error-slot');
+  const DRINK_AXES = [
+    {key:'etikett', label:'Etikett', cls:'axis-pink'},
+    {key:'farge', label:'Farge', cls:'axis-green'},
+    {key:'lukt', label:'Lukt', cls:'axis-pink'},
+    {key:'smak', label:'Smak', cls:'axis-green'}
+  ];
+  const LUNCH_AXES = [
+    {key:'smak', label:'Smak', cls:'axis-pink'}
+  ];
+  function getAxes(category){
+    return category === 'Lunsj' ? LUNCH_AXES : DRINK_AXES;
+  }
+  let drinks = [];
+  const ratingsCache = {};
+  const expanded = new Set();
+
+  /* ---------- cute dino artwork ---------- */
+  function dinoPath(color){
+    return `
+      <path d="M50 30 Q59 27 57 20 Q54 25 47 26 Z" fill="${color}"/>
+      <ellipse cx="31" cy="28" rx="17" ry="12" fill="${color}"/>
+      <path d="M19 20 Q9 7 14 3 Q21 1 23 8 Q25 14 22 20 Z" fill="${color}"/>
+      <circle cx="14" cy="8" r="7.5" fill="${color}"/>
+      <circle cx="12" cy="6" r="1.4" fill="#55344F"/>
+      <path d="M25 15 L28 9 L31 15 Z" fill="${color}"/>
+      <path d="M31 16 L34 10 L37 16 Z" fill="${color}"/>
+      <path d="M37 18 L40 12 L43 18 Z" fill="${color}"/>
+      <rect x="23" y="36" width="6.5" height="10" rx="3" fill="${color}"/>
+      <rect x="38" y="36" width="6.5" height="10" rx="3" fill="${color}"/>
+    `;
+  }
+  function dinoSVG(color, size){
+    size = size || 40;
+    return '<svg viewBox="0 0 62 50" width="'+size+'" height="'+(size*0.8)+'" xmlns="http://www.w3.org/2000/svg">' + dinoPath(color) + '</svg>';
+  }
+  document.getElementById('badge-mount').innerHTML = dinoSVG('#F17FAE', 44);
+
+  // repeating wallpaper made of two faint dinos, tiled via CSS variable
+  const wallpaperSVG = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="220" height="220">
+      <g opacity="0.08">${dinoPath('#F17FAE')}</g>
+      <g opacity="0.09" transform="translate(120,110) scale(0.8) scale(-1,1) translate(-62,0)">${dinoPath('#5FBE7A')}</g>
+    </svg>`;
+  document.documentElement.style.setProperty('--dino-wallpaper', 'url("data:image/svg+xml;utf8,' + encodeURIComponent(wallpaperSVG) + '")');
+
+  function uid(){
+    return (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+  }
+
+  function showError(msg){
+    errorSlot.innerHTML = '<div class="error-banner">' + msg + '</div>';
+    setTimeout(() => { errorSlot.innerHTML = ''; }, 6000);
+  }
+
+  async function loadDrinks(){
+    try{
+      const res = await window.storage.get('drinks', true);
+      drinks = res ? JSON.parse(res.value) : [];
+    }catch(e){
+      drinks = [];
+    }
+  }
+  async function saveDrinks(){
+    try{
+      const res = await window.storage.set('drinks', JSON.stringify(drinks), true);
+      if(!res) showError('Kunne ikke lagre drikken. Prøv igjen.');
+    }catch(e){
+      showError('Kunne ikke lagre drikken. Prøv igjen.');
+    }
+  }
+  async function loadRatings(id){
+    if(ratingsCache[id]) return ratingsCache[id];
+    try{
+      const res = await window.storage.get('ratings:' + id, true);
+      const list = res ? JSON.parse(res.value) : [];
+      ratingsCache[id] = list;
+      return list;
+    }catch(e){
+      ratingsCache[id] = [];
+      return [];
+    }
+  }
+  async function saveRatings(id, list){
+    ratingsCache[id] = list;
+    try{
+      const res = await window.storage.set('ratings:' + id, JSON.stringify(list), true);
+      if(!res) showError('Kunne ikke lagre vurderingen. Prøv igjen.');
+    }catch(e){
+      showError('Kunne ikke lagre vurderingen. Prøv igjen.');
+    }
+  }
+  async function getLastName(){
+    try{
+      const res = await window.storage.get('lastRaterName', false);
+      return res ? res.value : '';
+    }catch(e){ return ''; }
+  }
+  async function setLastName(name){
+    try{ await window.storage.set('lastRaterName', name, false); }catch(e){}
+  }
+
+  function avgScores(list, axes){
+    axes = axes || DRINK_AXES;
+    const out = {};
+    if(!list.length){
+      axes.forEach(a => out[a.key] = 0);
+      out.overall = 0;
+      return out;
+    }
+    const sum = {};
+    axes.forEach(a => sum[a.key] = 0);
+    list.forEach(r => axes.forEach(a => sum[a.key] += Number(r[a.key]||0)));
+    axes.forEach(a => out[a.key] = sum[a.key] / list.length);
+    out.overall = axes.reduce((s,a) => s + out[a.key], 0) / axes.length;
+    return out;
+  }
+
+  function radarSVG(scores, size, axes){
+    axes = axes || DRINK_AXES;
+    size = size || 100;
+    const cx = size/2, cy = size/2, maxR = size/2 - 18;
+    const n = axes.length;
+    const step = (Math.PI*2)/n;
+    function pt(i, val){
+      const angle = -Math.PI/2 + i*step;
+      const r = (Math.max(0, Math.min(5, val))/5) * maxR;
+      return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+    }
+    let gridLines = '';
+    [1,2,3,4,5].forEach(ring => {
+      const pts = [];
+      for(let i=0;i<n;i++) pts.push(pt(i, ring).join(','));
+      gridLines += '<polygon points="' + pts.join(' ') + '" fill="none" stroke="rgba(241,127,174,0.18)" stroke-width="1"/>';
+    });
+    let axesLines = '';
+    for(let i=0;i<n;i++){
+      const [x,y] = pt(i, 5);
+      axesLines += '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="rgba(95,190,122,0.20)" stroke-width="1"/>';
+    }
+    const dataPts = axes.map((a,i) => pt(i, scores[a.key]||0).join(','));
+    const dataPoly = '<polygon points="'+dataPts.join(' ')+'" fill="rgba(241,127,174,0.35)" stroke="#E85A96" stroke-width="1.8"/>';
+    let labels = '';
+    axes.forEach((a,i) => {
+      const [x,y] = pt(i, 5.9);
+      labels += '<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="middle" font-size="10" font-family="Quicksand, sans-serif" font-weight="700" fill="#A98CA3">'+a.label[0]+'</text>';
+    });
+    return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">' + gridLines + axesLines + dataPoly + labels + '</svg>';
+  }
+
+  function meterHTML(score, width){
+    width = width || 100;
+    const pct = Math.max(0, Math.min(5, score||0)) / 5 * 100;
+    return '<div style="width:'+width+'px">' +
+      '<div style="height:16px;background:var(--surface-2);border:2px solid var(--border);border-radius:20px;overflow:hidden;">' +
+      '<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg, var(--pink), var(--green));border-radius:20px;"></div>' +
+      '</div>' +
+      '<div style="text-align:center;font-size:11px;font-weight:700;color:var(--text-dim);margin-top:4px;">Smak 🍽️</div>' +
+      '</div>';
+  }
+
+  function fmtDate(ts){
+    try{ return new Date(ts).toLocaleDateString('nb-NO', {day:'2-digit', month:'short'}); }
+    catch(e){ return ''; }
+  }
+
+  function computeTop3(){
+    const scored = drinks.map(d => {
+      const list = ratingsCache[d.id] || [];
+      if(!list.length) return null;
+      const avg = avgScores(list, getAxes(d.category));
+      return { drink: d, avg: avg.overall, count: list.length };
+    }).filter(Boolean);
+    scored.sort((a,b) => b.avg - a.avg);
+    return scored.slice(0, 3);
+  }
+
+  function renderLeaderboard(){
+    const el = document.getElementById('leaderboard');
+    const top3 = computeTop3();
+    if(!top3.length){
+      el.innerHTML = '<h2 class="leaderboard-title">Topp 3 akkurat nå 🏆</h2>' +
+        '<div class="empty" style="padding:18px;">Ingen vurderinger ennå – topp 3-lista fylles opp så snart noen rater noe! 🦕</div>';
+      return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    el.innerHTML = '<h2 class="leaderboard-title">Topp 3 akkurat nå 🏆</h2><div class="leaderboard-list">' +
+      top3.map((item, i) => `
+        <div class="leaderboard-item rank-${i+1}">
+          <span class="medal">${medals[i]}</span>
+          <div class="li-info">
+            <div class="li-name">${escapeHtml(item.drink.name)}${item.drink.brand ? ' <span class="li-brand">– ' + escapeHtml(item.drink.brand) + '</span>' : ''}</div>
+            <div class="li-meta">${escapeHtml(item.drink.category)} · ${item.count} ${item.count === 1 ? 'vurdering' : 'vurderinger'}</div>
+          </div>
+          <div class="li-score">${item.avg.toFixed(1)}</div>
+        </div>
+      `).join('') + '</div>';
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML;
+  }
+
+  async function render(){
+    if(!drinks.length){
+      grid.innerHTML = '<div class="empty">Ingen drikker registrert ennå. Legg til den første over ↑ 🦕</div>';
+      renderLeaderboard();
+      return;
+    }
+    grid.innerHTML = '';
+    let i = 0;
+    for(const drink of drinks){
+      const list = await loadRatings(drink.id);
+      const axes = getAxes(drink.category);
+      const avg = avgScores(list, axes);
+      const dinoColor = (i % 2 === 0) ? '#F17FAE' : '#8FDD9F';
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-dino">${dinoSVG(dinoColor, 40)}</div>
+        <div class="card-top">
+          <div>
+            <h3 class="card-name">${escapeHtml(drink.name)}</h3>
+            ${drink.brand ? `<div class="card-brand">${escapeHtml(drink.brand)}</div>` : ''}
+            <span class="tag tag-${drink.category.replace(/[^A-Za-zÆØÅæøå]/g,'')}">${escapeHtml(drink.category)}</span>
+          </div>
+          <button class="btn-trash" data-action="delete" data-id="${drink.id}" title="Fjern drikke">✕</button>
+        </div>
+        <div class="card-mid">
+          ${axes.length > 1 ? radarSVG(avg, 100, axes) : meterHTML(avg.smak, 90)}
+          <div>
+            <div class="avg-number">${avg.overall.toFixed(1)} <small>/5</small></div>
+            <div class="count">${list.length} ${list.length === 1 ? 'vurdering' : 'vurderinger'}</div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-ghost" data-action="toggle" data-id="${drink.id}">
+            ${expanded.has(drink.id) ? 'Lukk' : 'Gi vurdering / se detaljer'}
+          </button>
+        </div>
+        <div class="detail-slot"></div>
+      `;
+      grid.appendChild(card);
+      if(expanded.has(drink.id)){
+        const slot = card.querySelector('.detail-slot');
+        slot.appendChild(await buildDetail(drink, list, avg, axes));
+      }
+      i++;
+    }
+    renderLeaderboard();
+    grid.querySelectorAll('[data-action="toggle"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        if(expanded.has(id)) expanded.delete(id); else expanded.add(id);
+        render();
+      });
+    });
+    grid.querySelectorAll('[data-action="delete"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if(!confirm('Fjerne "' + drinks.find(d => d.id === btn.dataset.id).name + '" og alle vurderinger av den?')) return;
+        drinks = drinks.filter(d => d.id !== btn.dataset.id);
+        await saveDrinks();
+        try{ await window.storage.delete('ratings:' + btn.dataset.id, true); }catch(e){}
+        expanded.delete(btn.dataset.id);
+        render();
+      });
+    });
+  }
+
+  async function buildDetail(drink, list, avg, axes){
+    axes = axes || getAxes(drink.category);
+    const wrap = document.createElement('div');
+    wrap.className = 'detail';
+
+    const legend = document.createElement('div');
+    legend.className = 'radar-legend';
+    legend.innerHTML = axes.map(a => `<span>${a.label[0]} = ${a.label} (${avg[a.key].toFixed(1)})</span>`).join('');
+    wrap.appendChild(legend);
+
+    const form = document.createElement('div');
+    form.innerHTML = `
+      <div class="sliders" id="sliders-${drink.id}">
+        ${axes.map(a => `
+          <div class="slider-row">
+            <label for="r-${a.key}-${drink.id}">${a.label}</label>
+            <input type="range" class="${a.cls}" min="1" max="5" step="1" value="3" id="r-${a.key}-${drink.id}">
+            <output id="out-${a.key}-${drink.id}">3</output>
+          </div>
+        `).join('')}
+      </div>
+      <div class="add-row" style="margin-top:10px;">
+        <input type="text" id="rater-${drink.id}" placeholder="Ditt navn">
+      </div>
+      <textarea id="comment-${drink.id}" placeholder="Kommentar (valgfritt) – f.eks. noe om aroma, ettersmak, flaskedesign …" style="margin-top:8px;"></textarea>
+      <div style="margin-top:10px;">
+        <button class="btn-primary" data-action="submit-rating" data-id="${drink.id}">Lagre vurdering</button>
+      </div>
+    `;
+    wrap.appendChild(form);
+
+    axes.forEach(a => {
+      const input = form.querySelector('#r-' + a.key + '-' + drink.id);
+      const out = form.querySelector('#out-' + a.key + '-' + drink.id);
+      input.addEventListener('input', () => out.textContent = input.value);
+    });
+
+    getLastName().then(name => {
+      const rInput = form.querySelector('#rater-' + drink.id);
+      if(name) rInput.value = name;
+    });
+
+    const history = document.createElement('div');
+    history.className = 'rating-history';
+    if(list.length){
+      const sorted = [...list].sort((a,b) => (b.ts||0) - (a.ts||0));
+      history.innerHTML = sorted.map(r => `
+        <div class="rating-entry">
+          <span class="who">${escapeHtml(r.rater || 'Anonym')}</span> · <span class="scores">${axes.map(a => a.label[0] + (r[a.key] ?? '–')).join(' ')}</span> · ${fmtDate(r.ts)}
+          ${r.comment ? '<div class="comment">' + escapeHtml(r.comment) + '</div>' : ''}
+        </div>
+      `).join('');
+    } else {
+      history.innerHTML = '<div class="empty" style="padding:16px;">Ingen vurderinger ennå – bli den første. 🦖</div>';
+    }
+    wrap.appendChild(history);
+
+    wrap.querySelector('[data-action="submit-rating"]').addEventListener('click', async () => {
+      const raterName = form.querySelector('#rater-' + drink.id).value.trim() || 'Anonym';
+      const entry = { id: uid(), rater: raterName, ts: Date.now(), comment: form.querySelector('#comment-' + drink.id).value.trim() };
+      axes.forEach(a => entry[a.key] = Number(form.querySelector('#r-' + a.key + '-' + drink.id).value));
+      const btn = wrap.querySelector('[data-action="submit-rating"]');
+      btn.disabled = true;
+      btn.textContent = 'Lagrer …';
+      const current = await loadRatings(drink.id);
+      current.push(entry);
+      await saveRatings(drink.id, current);
+      await setLastName(raterName);
+      render();
+    });
+
+    return wrap;
+  }
+
+  document.getElementById('add-btn').addEventListener('click', async () => {
+    const nameInput = document.getElementById('new-name');
+    const brandInput = document.getElementById('new-brand');
+    const catInput = document.getElementById('new-category');
+    const name = nameInput.value.trim();
+    if(!name){ showError('Skriv inn et navn på drikken (eller lunsjen) først.'); return; }
+    const drink = { id: uid(), name, brand: brandInput.value.trim(), category: catInput.value, ts: Date.now() };
+    drinks.push(drink);
+    nameInput.value = '';
+    brandInput.value = '';
+    await saveDrinks();
+    render();
+  });
+  document.getElementById('new-name').addEventListener('keydown', e => {
+    if(e.key === 'Enter') document.getElementById('add-btn').click();
+  });
+
+  (async function init(){
+    await loadDrinks();
+    await render();
+  })();
+})();
+</script>
+</body>
+</html>
